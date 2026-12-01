@@ -6,7 +6,10 @@
 
 ::: tip 版本支持
 
-该接口自 工具包 (Tool) <Badge type="warning" text="v0.7.0" vertical="middle" /> 及 鹊桥 (QueQiao) <Badge type="warning" text="v0.7.0" vertical="middle" /> 版本起正式引入。
+该接口自 Core <Badge type="warning" text="v0.7.1" vertical="middle" /> 起引入，
+请将 `io.github.17theword.queqiao:core` 升级至 `0.7.1` 或更高版本。
+
+鹊桥（QueQiao）插件本体所需的最低版本，请以其仓库的版本说明为准。
 
 :::
 
