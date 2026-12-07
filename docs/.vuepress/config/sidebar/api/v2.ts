@@ -12,6 +12,8 @@ export default [
             { text: '动画栏', link: '/api/v2/action-bar.md' },
             { text: 'Rcon 命令', link: '/api/v2/rcon-command.md' },
             { text: '服务器状态', link: '/api/v2/get-status.md' },
+            { text: '查询玩家', link: '/api/v2/get-player.md' },
+            { text: '在线玩家列表', link: '/api/v2/get-player-list.md' },
         ],
     },
 ]
