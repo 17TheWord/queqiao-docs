@@ -60,6 +60,7 @@
         "nickname": "17TheWord",
         "uuid": "00000000-0000-0000-0000-000000000000",
         "is_op": false,
+        "world": "world",
         "address": "127.0.0.1",
         "health": 20.0,
         "max_health": 20.0,
@@ -76,8 +77,7 @@
 ```
 
 > - `data` 与事件推送中的 `player` 字段**结构完全一致**，客户端只需实现一种玩家模型。
-> - 部分服务端不提供全部字段（例如 `max_health` 在 Folia / Spigot / Paper 上不可用），
->   此时对应字段为 `null`。
+> - Core 0.8.0 新增 `world`，与世界查询接口中的世界名对应。平台未提供的字段，例如部分平台的 `max_health` 或 `world`，为 `null`。
 > - 快照是**弱一致**的：服务端读取的是玩家实体当前状态，而该接口运行在 WebSocket 读线程上，
 >   各字段可能取自不同 tick。
 

@@ -26,7 +26,7 @@ export default [
         text: 'handle',
         collapsible: true,
         children: [
-            { text: '平台上下文实现', link: '/development/standard-dev/handle/api' },
+            { text: '平台上下文', link: '/development/standard-dev/handle/api' },
             { text: '命令执行上下文', link: '/development/standard-dev/handle/command-return' },
         ]
     },

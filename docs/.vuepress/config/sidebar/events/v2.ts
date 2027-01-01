@@ -17,6 +17,7 @@ export default [
             { text: 'PlayerQuitEvent', link: '/events/v2/notice/player-quit-event.md' },
             { text: 'PlayerDeathEvent', link: '/events/v2/notice/player-death-event.md' },
             { text: 'PlayerAchievementEvent', link: '/events/v2/notice/player-achievement-event.md' },
+            { text: 'ServerCapabilitiesEvent', link: '/events/v2/notice/server-capabilities.md' },
         ],
     },
     {

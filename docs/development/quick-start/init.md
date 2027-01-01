@@ -1,59 +1,48 @@
 # 初始化
 
-::: tip 版本提示
-适用于 **QueQiao Core 0.7.0-beta.4** 及以上版本。
-:::
+## 引入 Core
 
-## 配置依赖版本
+在插件或模组的 `build.gradle.kts` 中添加依赖。以下以 0.8.1 为例，其他版本见 [Releases](https://github.com/17TheWord/queqiao-core/releases)。
 
-在 `gradle.properties` 中配置依赖版本与其他信息：
-
-```properties
-# Mod Properties
-mod_id=queqiao
-mod_name=QueQiao
-mod_license=MIT
-mod_group_id=com.github.theword.queqiao
-mod_authors=17TheWord
-mod_description=A server plugin/mod that distributes Minecraft server player events in JSON format via Websocket.
-# JDK Version
-java_version=17
-# Lib Properties
-glavo_rcon_version=3.0
-snakeyaml_version=2.2
-java_websocket_version=1.5.3
-slf4j_version=1.7.36
-```
-
-## 配置依赖
-
-Core 发布在 Maven Central，直接引入即可，不需要额外的私有仓库和访问令牌：
-
-```gradle
+```kotlin
 repositories {
-    mavenLocal()
     mavenCentral()
 }
 
 dependencies {
-    implementation "io.github.17theword.queqiao:core:0.7.0-beta.4"
-
-    implementation "org.java-websocket:Java-WebSocket:${java_websocket_version}"
-    implementation "org.yaml:snakeyaml:${snakeyaml_version}"
-    implementation "org.slf4j:slf4j-api:${slf4j_version}"
-    implementation "org.glavo:rcon-java:${glavo_rcon_version}"
+    implementation("io.github.17theword.queqiao:core:0.8.1")
 }
 ```
 
-::: tip
-如果需要把依赖打包进最终产物（`shadowJar` / `jarJar` / Loom 的 `include`），记得把 Core 与上述基础库一起包含。
-:::
+旧版 `com.github.theword.queqiao:queqiao-tool` 使用 [GitHub Packages](https://docs.github.com/zh/packages)，迁移后请同步更新包名和[接入方式](./README.md)。
 
-## 数据目录
+## 构建与测试
 
-Core 默认根据平台类型选择数据目录：
+构建 Core 可使用 JDK 21，编译目标为 Java 8。Windows 下将 `./gradlew` 换为 `.\gradlew.bat`。
 
-- 模组端（`forge` / `fabric` / `neoforge`）：`config/queqiao`
-- 插件端（`spigot` / `paper` / `velocity` 等）：`plugins/queqiao`
+```bash
+git clone -b dev https://github.com/17TheWord/queqiao-core.git
+cd queqiao-core
+./gradlew test
+./gradlew build
+```
 
-`config.yml` 与 `translate/` 都位于该目录下。需要自定义时覆盖 `PlatformContext#getDataDirectory()`。
+## 本体使用候选版本
+
+如果本体根目录的 `tool_version.txt` 为 `<版本>-candidate-<提交 SHA>`，请先用对应提交在本地构建 Core。例如将两个仓库放在同一目录，在刚克隆的 `queqiao-core` 下执行：
+
+```bash
+version=$(tr -d '\r\n' < ../QueQiao/tool_version.txt)
+git switch --detach "${version##*-candidate-}"
+./gradlew publishToMavenLocal -PprojectVersion="$version" -PsigningRequired=false
+```
+
+Windows PowerShell 下可在同一目录执行：
+
+```powershell
+$version = (Get-Content ..\QueQiao\tool_version.txt -Raw).Trim()
+git switch --detach ($version -split '-candidate-')[-1]
+.\gradlew.bat publishToMavenLocal "-PprojectVersion=$version" -PsigningRequired=false
+```
+
+在本体对应模块的仓库配置中确认已启用 `mavenLocal()`，再按[本地构建](../standard-dev/README.md)生成并构建目标版本。候选版本号要保留完整后缀。

@@ -14,6 +14,7 @@ export default [
             { text: '服务器状态', link: '/api/v2/get-status.md' },
             { text: '查询玩家', link: '/api/v2/get-player.md' },
             { text: '在线玩家列表', link: '/api/v2/get-player-list.md' },
+            { text: '动态命令', link: '/api/v2/dynamic-command.md' },
         ],
     },
 ]

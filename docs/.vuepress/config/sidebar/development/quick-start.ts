@@ -4,6 +4,10 @@ export default [
         link: '/development/quick-start/',
     },
     {
+        text: '初始化',
+        link: '/development/quick-start/init',
+    },
+    {
         text: '主类编写',
         link: '/development/quick-start/main-class',
     },
@@ -22,7 +26,7 @@ export default [
         text: 'handle',
         collapsible: true,
         children: [
-            { text: '平台上下文实现', link: '/development/quick-start/handle/api' },
+            { text: '平台上下文', link: '/development/quick-start/handle/api' },
             { text: '命令执行上下文', link: '/development/quick-start/handle/command-return' },
         ]
     },

@@ -8,11 +8,32 @@
 | `server_name`  | `str`    | -               | 服务器名称   |
 | `server_version`| `str`   | -               | 服务器版本   |
 | `server_type`  | `str`    | -               | 服务器类型   |
+| `core_version`、`queqiao_version` | `str` 或 `null` | - | 可选，见[事件根级字段](../README.md#事件根级字段) |
 | `sub_type`     | `str`    | `player_chat`   | 事件子类型   |
 | `message_id`   | `str`    | -               | 消息 ID      |
 | `raw_message`  | `str`    | -               | 原始消息内容 |
 | `player`       | [`Player`](../model/player.md#player) | -               | 玩家对象     |
 | `message`      | `str`    | -               | 消息对象     |
+
+## JSON 示例
+
+```json
+{
+  "event_name": "PlayerChatEvent",
+  "post_type": "message",
+  "sub_type": "player_chat",
+  "timestamp": 1798761600,
+  "server_name": "Server",
+  "server_type": "spigot",
+  "server_version": "1.20.1",
+  "core_version": "0.8.3-SNAPSHOT",
+  "queqiao_version": null,
+  "player": {"nickname": "Alex"},
+  "message_id": "msg-1",
+  "raw_message": "你好！",
+  "message": "你好！"
+}
+```
 
 ::: tip
 可通过以下方式拼接成聊天消息
