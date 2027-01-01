@@ -8,11 +8,32 @@
 | `server_name`  | `str`    | -               | 服务器名称   |
 | `server_version`| `str`   | -               | 服务器版本   |
 | `server_type`  | `str`    | -               | 服务器类型   |
+| `core_version`、`queqiao_version` | `str` 或 `null` | - | 可选，见[事件根级字段](../README.md#事件根级字段) |
 | `sub_type`     | `str`    | `player_command`| 事件子类型   |
 | `message_id`   | `str`    | -               | 消息 ID      |
 | `raw_message`  | `str`    | -               | 原始消息内容 |
 | `player`       | [`Player`](../model/player.md#player) | -               | 玩家对象     |
 | `command`      | `str`    | -               | 玩家输入的命令内容 |
+
+## JSON 示例
+
+```json
+{
+  "event_name": "PlayerCommandEvent",
+  "post_type": "message",
+  "sub_type": "player_command",
+  "timestamp": 1798761600,
+  "server_name": "Server",
+  "server_type": "spigot",
+  "server_version": "1.20.1",
+  "core_version": "0.8.3-SNAPSHOT",
+  "queqiao_version": null,
+  "player": {"nickname": "Alex"},
+  "message_id": "msg-2",
+  "raw_message": "/help",
+  "command": "help"
+}
+```
 
 ::: tip
 [动态命令](../../../api/v2/dynamic-command.md)仍通过 `player_command` 监听。事件只表示玩家输入了命令，可能早于解析和权限检查，不能据此判断授权或执行成功。
