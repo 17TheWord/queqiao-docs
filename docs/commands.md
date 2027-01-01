@@ -34,9 +34,16 @@
 
 ## Server
 
-- 暂无命令...
+查看 WebSocket Server 的监听地址和连接情况。
+
+```shell
+/queqiao server info
+```
 
 ## 特殊说明
 
-- Mod端对权限的判定为 `int` Level
-- 对本模组所有命令权限定义为：`2`
+模组端需要权限时通常检查 OP 等级 `2`，各端还会保留原有的根命令权限。
+
+## 动态命令
+
+对接端可在支持的平台上向 `/queqiao` 添加子命令。详见[动态命令注册与注销](./api/v2/dynamic-command.md)。

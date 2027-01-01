@@ -4,6 +4,10 @@
 
 **远程控制命令接口（`send_rcon_command`）**
 
+先在目标服务端开启 RCON，再在 [config.yml](../../config/README.md) 中启用 `rcon.enable`，填写对应的地址、端口和密码。Core 使用 `org.glavo:rcon-java:3.0` 连接服务端，对接端可直接通过 WebSocket 下发命令并获取输出。
+
+`rcon.host` 支持主机名、域名、IPv4 和 IPv6。默认使用 `127.0.0.1`，避免 `localhost` 优先解析到 `::1` 时连不上只监听 IPv4 的服务端。
+
 ---
 
 ## 🧭 字段描述
@@ -41,3 +45,5 @@
     "echo": "1"
 }
 ```
+
+Core 0.8.x 中命令为空或无效返回 `400`，RCON 未启用或未连接返回 `503`，下发后执行失败返回 `500`。

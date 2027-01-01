@@ -1,34 +1,30 @@
 # 对接指南
 
-本页面将指导如何与鹊桥完成对接。但最简单的示例已在 [快速开始](../deploy/README.md) 中给出，建议先阅读快速开始章节。
+## WebSocket
 
-## Websocket
-
-鹊桥提供 `正向 Websocket` 与 `反向 Websocket` 两种连接方式，任选其一即可。
+- 正向连接时，鹊桥开启 `websocket_server`，由对接端发起连接。配置示例见[快速开始](../deploy/README.md)。
+- 反向连接时，开启 `websocket_client.enable`，在 `websocket_client.url_list` 填写对接端的 WebSocket 地址。只用反向连接时可关闭 `websocket_server.enable`。
 
 ## Header
 
-在使用 `正向 Websocket` 或 `反向 Websocket` 连接时，请务必在连接时校验或携带以下 `Header`：
+以正向连接为例，在握手时设置请求头：
 
-```json5
+```json
 {
-  // 必填
-  // 服务器名称，必须与 config.yml 中的 'server_name' 一致。
-  "x-self-name": "TestServer",
-  // 选填
-  // 鉴权，必须与 config.yml 中的 'access_token' 一致,如果 config.yml 中的 'auth_token' 为空，则可不设置此项。
-  "Authorization": "Bearer 123",
-  // 选填（建议填写）
-  // 用于标记对接项目来源，例如鹊桥中该项为 "minecraft"，nonebot 适配器中该项为 "nonebot"，如果填写该项，应该拒绝相同来源的重复连接。
-  // 若为空，则不检查重复连接，但不建议留空。
-  "x-client-origin": "custom-integration"
+  "x-self-name": "Server",
+  "x-client-origin": "custom-integration",
+  "Authorization": "Bearer <access_token>"
 }
 ```
 
-## API
+- `x-self-name` 必填，按 UTF-8 做 URL 编码，解码后须与 [server_name](../config/README.md) 一致。
+- `x-client-origin` 建议填写对接端名称。正向连接会拒绝来源为 `minecraft` 的连接，防止鹊桥连到自己。
+- `access_token` 留空时省略 `Authorization`，否则将示例中的 `<access_token>` 替换为配置值。无法设置 Header 时，正向连接也可使用同名 URL 参数，注意编码及代理日志中可能留下的令牌。
 
-对接项目可以参考 [API 文档](../api/v2/README.md) 使用对应接口发送消息，或监听玩家事件。
+反向连接由鹊桥携带上述请求头，来源为 `minecraft`。对接端如需鉴权，请在同意 WebSocket 升级前完成校验。升级后才做的业务鉴权，Core 无法判断结果。
 
-## 事件
+## API 与事件
 
-对接项目可以参考 [事件文档](../events/v2/README.md) 编写各个事件的模型。
+发送 [API 请求](../api/v2/README.md)时可用 `echo` 关联响应。服务端会主动推送[事件](../events/v2/README.md)，请根据 `post_type` 区分 `response`、`message` 和 `notice`。
+
+Core 0.8.3 开发版还会尝试发送[能力通知](../events/v2/notice/server-capabilities.md)。对接端无需等待通知即可调用 API。

@@ -15,3 +15,7 @@
 - 已尽力为每个字段填充内容。但在事件统一、多服务端多版本的情况下仍可能存在部分字段为空的情况
 - 缺失值的字段具体如 `PlayerAchievementEvent` 中 `achievement` 内的 `description`，亦或者是 `PlayerDeathEvent` 中 `death` 内的部分字段。
 - 如遇到字段缺失情况，可提交 `Issue` 获取帮助。欢迎有能力者在提交 `Issue` 的同时，提供服务端对应源码的实现示例等
+
+## 连接通知
+
+Core 0.8.3 开发版新增 [ServerCapabilitiesEvent](./notice/server-capabilities.md)，向新连接声明 API 和当前状态，无需玩家触发。

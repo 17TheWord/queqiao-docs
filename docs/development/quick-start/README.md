@@ -1,14 +1,21 @@
 # 快速开发流程
 
-- 本次案例为现成的 [cleanroom-1.12.2](https://github.com/17TheWord/QueQiao/tree/cleanroom-1.12.2) 分支
-- 其他版本可以通过 `IDEA` 的 `Minecraft Development` 插件生成模板
+已有服务端插件或模组，想接入[鹊桥工具包](https://github.com/17TheWord/queqiao-core)？本节以 [Cleanroom 1.12.2](https://github.com/17TheWord/QueQiao/tree/dev/cleanroom/origin) 为例。要给鹊桥本体新增版本，请看[标准开发流程](../standard-dev/README.md)。
 
-## 配置 GitHub Maven Packages
+1. [初始化](./init.md)，引入 QueQiao Core。
+2. 实现[平台上下文](./handle/api.md)，用[工具类](./utils/tool.md)转换玩家和消息组件。
+3. 在[主类](./main-class.md)中启动 Runtime，按需[监听事件](./event-listener.md)。
+4. 实现[命令执行上下文](./handle/command-return.md)，接入[命令](./commands.md)。
 
-- 各服务端插件/模组的共用部分已被移至 [鹊桥工具包](https://github.com/17TheWord/QueQiaoTool)，
-  并由 GitHub 进行托管。
-- 访问 GitHub Maven Packages 需要配置**只读的个人访问令牌**。
-- 参考 [GitHub Packages 文档](https://docs.github.com/zh/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#%E5%90%91-github-packages-%E9%AA%8C%E8%AF%81)。
-- 该项目使用的环境变量名：
-  - `GH_USERNAME`：GitHub 用户名。
-  - `PACKAGE_READ_ONLY_TOKEN`：GitHub 个人访问令牌。
+示例以 Core 0.8.x 为准。0.8.1 已提供动态命令注册与注销，0.8.2 的[参数与同步修复](../../api/v2/dynamic-command.md)尚在候选阶段，0.8.3 的[能力通知](../../events/v2/notice/server-capabilities.md)仍在开发中。
+
+## 从 queqiao-tool 迁移
+
+| 旧版 | QueQiao Core |
+| --- | --- |
+| `GlobalContext.init(...)`、`shutdown()` | `QueQiaoRuntime.create(context)`、`runtime.start()`、`runtime.shutdown()` |
+| `GlobalContext.sendEvent(...)` | `runtime.sendEvent(...)` |
+| 全局配置与日志 | `runtime.getConfig()`、`runtime.getLogger()` |
+| `HandleApiService` | `AbstractPlatformContext` |
+| `HandleCommandReturnMessageService` | `CommandExecutionContext` |
+| `Tool.isIgnoredCommand(...)` | `runtime.utils.isIgnoredCommand(...)` |

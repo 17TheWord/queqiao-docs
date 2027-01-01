@@ -1,83 +1,13 @@
-# 工具包
+# 工具类
 
-工具包用来封装一些复用性较高的代码，方便在事件处理器、命令等模块中调用。
+将平台对象转成 Core 模型的方法可以放在工具类中。以 [ForgeTool](https://github.com/17TheWord/QueQiao/blob/dev/cleanroom/origin/src/main/java/com/github/theword/queqiao/utils/ForgeTool.java) 为例：
 
-## 参考
-
-::: details 点击展开
+- `getForgePlayer` 将 `EntityPlayerMP` 转为 [Player](../../../events/v2/model/player.md)，供事件和玩家查询使用。
+- `getForgeAchievement` 读取进度信息，标题和描述交给 `context.parseTranslateModel(...)` 解析。
+- `buildComponent` 调用原版方法反序列化消息组件，供[平台上下文](../handle/api.md)使用。
 
 ```java
-package com.github.theword.queqiao.utils;
-
-import com.github.theword.queqiao.tool.GlobalContext;
-import com.github.theword.queqiao.tool.event.model.PlayerModel;
-import com.github.theword.queqiao.tool.event.model.achievement.AchievementModel;
-import com.github.theword.queqiao.tool.event.model.achievement.DisplayModel;
-import com.google.gson.JsonElement;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentTranslation;
-
-
-public class ForgeTool {
-
-    /**
-     * 将Forge的玩家对象转换为通用玩家模型
-     * 
-     * @param forgeServerPlayer Forge服务器玩家对象
-     * @return 通用玩家模型
-     */
-    public static PlayerModel getForgePlayer(EntityPlayerMP forgeServerPlayer) {
-        PlayerModel playerModel = new PlayerModel();
-        playerModel.setNickname(forgeServerPlayer.getName());
-        playerModel.setUuid(forgeServerPlayer.getUniqueID());
-        playerModel.setAddress(forgeServerPlayer.getPlayerIP());
-        playerModel.setHealth((double) forgeServerPlayer.getHealth());
-        playerModel.setMaxHealth((double) forgeServerPlayer.getMaxHealth());
-        playerModel.setExperienceLevel(forgeServerPlayer.experienceLevel);
-        playerModel.setExperienceProgress((double) forgeServerPlayer.experience);
-        playerModel.setTotalExperience(forgeServerPlayer.experienceTotal);
-        playerModel.setOp(forgeServerPlayer.canUseCommand(4, "op"));
-        playerModel.setWalkSpeed((double) forgeServerPlayer.getAIMoveSpeed());
-        playerModel.setX(forgeServerPlayer.posX);
-        playerModel.setY(forgeServerPlayer.posY);
-        playerModel.setZ(forgeServerPlayer.posZ);
-        return playerModel;
-    }
-
-    /**
-     * 将Forge的成就对象转换为通用成就模型
-     * 
-     * @param advancement Forge成就对象
-     * @return 通用成就模型
-     */
-    public static AchievementModel getForgeAchievement(Advancement advancement) {
-        AchievementModel achievementModel = new AchievementModel();
-        DisplayModel displayModel = new DisplayModel();
-        achievementModel.setKey(advancement.getId().toString());
-        DisplayInfo displayInfo = advancement.getDisplay();
-        displayModel.setFrame(displayInfo.getFrame().toString());
-        displayModel.setTitle(((TextComponentTranslation) displayInfo.getTitle()).getKey());
-        displayModel.setDescription(((TextComponentTranslation) displayInfo.getDescription()).getKey());
-        achievementModel.setDisplay(displayModel);
-        return achievementModel;
-    }
-
-    /** 调用原版方法反序列化Json文本组件, 并将异常输出到日志
-     * @param jsonElement 消息体
-     * @return 文本组件, 或null如果解析出错
-     */
-    public static ITextComponent parseJsonToTextWrapped(JsonElement jsonElement) {
-        try {
-            return ITextComponent.Serializer.fromJsonLenient(jsonElement.toString());
-        } catch (Throwable e) {
-            GlobalContext.getLogger().error("Error handling Broadcast Message {} : ", jsonElement, e);
-        }
-        return null;
-    }
+public static ITextComponent buildComponent(JsonElement jsonElement) {
+    return ITextComponent.Serializer.fromJsonLenient(jsonElement.toString());
 }
 ```
-
-:::

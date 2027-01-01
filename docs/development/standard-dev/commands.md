@@ -1,95 +1,24 @@
 # 游戏命令实现
 
-本文档介绍如何在 QueQiao 中实现游戏命令的处理逻辑。
+## 注册命令树
 
-## 命令注册
-
-::: details 点击展开
+Forge 在 `RegisterCommandsEvent` 中注册 Brigadier 命令，此时 Runtime 可能还未启动。使用 `createDeferredCommandTree` 延迟获取当前 Runtime。以旧线 Forge 1.20.1 的 [CommandExecutor](https://github.com/17TheWord/QueQiao/blob/dev/forge/origin/src/main/java/com/github/theword/queqiao/command/CommandExecutor.java) 为例：
 
 ```java
-package com.github.theword.queqiao.command;
-
-import com.github.theword.queqiao.command.subCommand.HelpCommand;
-import com.github.theword.queqiao.command.subCommand.ReloadCommand;
-import com.github.theword.queqiao.command.subCommand.client.ReconnectAllCommand;
-import com.github.theword.queqiao.command.subCommand.client.ReconnectCommand;
-import com.github.theword.queqiao.tool.GlobalContext;
-import com.github.theword.queqiao.tool.constant.BaseConstant;
-import com.mojang.brigadier.Command;
-// IF > forge-1.16.5
-import net.minecraft.commands.Commands;
-// ELSE
-//import net.minecraft.command.Commands;
-// END IF
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.server.command.ConfigCommand;
-
-
-@Mod.EventBusSubscriber(modid = BaseConstant.MOD_ID)
-public class CommandExecutor {
-
-    @SubscribeEvent
-    public static void registerCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(
-                Commands.literal(BaseConstant.COMMAND_HEADER)
-                        .requires(source -> source.hasPermission(2))
-                        .executes(context -> new HelpCommand().onCommand(context))
-                        .then(Commands.literal("help")
-                                .executes(context -> new HelpCommand().onCommand(context))
-                        )
-                        .then(Commands.literal("reload")
-                                .executes(context -> new ReloadCommand().onCommand(context))
-                        )
-                        .then(Commands.literal("client")
-                                .then(Commands.literal("reconnect")
-                                        .executes(context -> new ReconnectCommand().onCommand(context))
-                                        .then(Commands.literal("all")
-                                                .executes(context -> new ReconnectAllCommand().onCommand(context)))
-                                )
-                        ).then(Commands.literal("server")
-                                .executes(context -> {
-                                    // TODO Websocket Server Command
-                                    GlobalContext.getHandleCommandReturnMessageService().handleCommandReturnMessage(context, "Server command is not supported");
-                                    return Command.SINGLE_SUCCESS;
-                                })
-                        )
-        );
-        ConfigCommand.register(event.getDispatcher());
-    }
-}
+RootCommand<Object> rootCommand =
+        QueQiaoRuntime.createDeferredCommandTree(LOGGER, QueQiao::getRuntime);
+LiteralCommandNode<CommandSourceStack> registered =
+        event.getDispatcher().register(register(rootCommand));
 ```
 
-:::
+返回的命令树已经冻结。`register` 是本体的方法，负责递归转换命令节点，执行时由 [ForgeCommandContext](./handle/command-return.md) 处理回执和权限。启动后才创建路由的平台可使用 [createCommandRouter](../quick-start/commands.md)。
 
-## 重载命令
+## 同步动态命令
 
-- 重载命令用于在游戏内热重载鹊桥的配置文件。
-- 期间会断开所有 `websocket` 连接、`Rcon` 连接，并重新加载配置文件，然后重新建立连接。
-- 最小实现如下
+Core 0.8.1 提供 `syncDynamicCommands(List)`，默认不支持。0.8.2 候选保留旧接口，并增加 `syncDynamicCommands(List, BooleanSupplier, Predicate)`：
 
-```java
-public class ReloadCommand extends ReloadCommandAbstract {
+1. `definitions` 是当前的完整定义列表。只更新动态节点，保留内置命令。
+2. 在实际修改平台命令表的线程上，提交前检查 `canCommit.getAsBoolean()`。旧接口只在调用前检查，切换线程后需要新重载拦截超时或停服后的提交。
+3. 执行时用 `isActive.test(definition)` 检查绑定的定义是否仍有效，避免旧节点在断线或替换后继续执行。
 
-    @Override
-    public int onCommand(CommandContext<net.minecraft.commands.CommandSourceStack> context) {
-        // 检查权限
-        if (!GlobalContext.getHandleCommandReturnMessageService().hasPermission(context, getPermissionNode())) return 0;
-        // 执行重载逻辑
-        execute(context, true);
-        // 返回命令执行结果为成功
-        return Command.SINGLE_SUCCESS;
-    }
-}
-```
-
-- 仅需要处理接收命令的部分即可。`ReloadCommandAbstract` 中已包含大部分所需要的逻辑，
-  - 权限检查
-  - 执行重载逻辑
-  - 返回命令执行结果
-
-## 其他命令
-
-- 其他命令的实现与重载命令类似，只需要继承 `Command` 抽象类，并实现 `onCommand` 方法。
-- 此处不再赘述，可以参考其他版本实现。
+只接收分词数组的平台可用 `DynamicCommandArguments.isValidInvocation` 校验参数，检查可见性与权限后用 `completeArguments` 补全。输入规则、生命周期与失败恢复见[动态命令注册与注销](../../api/v2/dynamic-command.md)。
