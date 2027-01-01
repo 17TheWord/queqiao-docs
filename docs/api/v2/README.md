@@ -32,5 +32,5 @@ Core 0.8.x 中无效 JSON 或缺少接口名返回 `400`，未注册的 API 返�
 ## Core 默认接口
 
 - 消息发送：[广播](./broadcast.md)、[私聊](./private-message.md)、[标题](./title.md)、[动画栏](./action-bar.md)。
-- 状态与查询：[`get_status`](./get-status.md)、`get_player`、`get_player_list`、`get_world`、`get_world_list`。
+- 状态与查询：[`get_status`](./get-status.md)、[`get_player`](./get-player.md)、[`get_player_list`](./get-player-list.md)、`get_world`、`get_world_list`。
 - 命令：[`send_command`](../../config/README.md)（默认关闭）、[`send_rcon_command`](./rcon-command.md)、[动态命令注册与注销](./dynamic-command.md)。
